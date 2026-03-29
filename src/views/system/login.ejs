@@ -1,0 +1,29 @@
+<%- include("../partials/head", { pageTitle }) %>
+<main class="login-page">
+  <section class="login-shell login-shell-compact">
+    <div class="login-window-bar">Dang Nhap</div>
+    <div class="login-window login-window-compact">
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form method="post" action="/login" class="login-form-classic">
+        <div class="login-row">
+          <label for="username">Ten Tai Khoan:</label>
+          <input id="username" type="text" name="username" required>
+        </div>
+        <div class="login-row">
+          <label for="password">Mat Khau:</label>
+          <input id="password" type="password" name="password" required>
+        </div>
+        <div class="login-actions-classic">
+          <button type="submit">Dang Nhap</button>
+          <a href="/forgot-password">Quen Mat Khau</a>
+          <a href="#" onclick="window.close(); return false;">Thoat</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>

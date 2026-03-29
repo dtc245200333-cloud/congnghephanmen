@@ -1,0 +1,414 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="split">
+    <article class="card">
+      <h2>Lap phieu xuat kho</h2>
+      <% if (message) { %>
+        <div class="alert alert-success"><%= message %></div>
+      <% } %>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      <form class="form-grid" method="post" action="/inventory/exports/create" id="exportForm" novalidate>
+        <input type="hidden" name="receiptNo" value="<%= exportDraft.receiptNo %>">
+        <label>
+          So phieu
+          <input type="text" value="<%= exportDraft.receiptNo %>" id="receiptNoPreview" disabled>
+        </label>
+        <label>
+          Kho xuat
+          <input type="text" value="<%= exportDraft.warehouse %>" id="warehousePreview" disabled>
+        </label>
+        <label>
+          San pham
+          <select name="productId" id="productId" required>
+            <option value="">Chon san pham</option>
+            <% products.forEach((product) => { %>
+              <option
+                value="<%= product.MaSanPham %>"
+                data-name="<%= product.TenSanPham %>"
+                data-available="<%= availableByProduct[String(product.MaSanPham)] || 0 %>"
+              ><%= product.TenSanPham %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>
+          So luong can xuat
+          <input type="number" name="quantity" id="quantity" placeholder="0" required>
+        </label>
+        <label>
+          Don gia ban
+          <input type="number" name="salePrice" id="salePrice" placeholder="0">
+        </label>
+        <div class="full-width stock-preview" id="stockPreview">
+          <div><strong>Tong ton kha dung:</strong> <span id="availableQuantity">0</span></div>
+          <div><strong>So lo FIFO:</strong> <span id="availableBatchCount">0</span></div>
+          <div><strong>Trang thai:</strong> <span id="availabilityState" class="badge">Chua chon san pham</span></div>
+        </div>
+        <label class="full-width">
+          Quy tac cap phat
+          <input type="text" value="<%= exportDraft.allocationRule %>" id="rulePreview" disabled>
+        </label>
+        <div class="full-width fifo-panel">
+          <div class="section-head">
+            <strong>Du kien cap phat FIFO</strong>
+            <span class="muted">He thong hien cac lo se duoc tru truoc khi lap phieu.</span>
+          </div>
+          <div class="table-panel fifo-table-panel">
+            <table class="desktop-table invoice-table">
+              <thead>
+                <tr>
+                  <th>Ma lo</th>
+                  <th>NSX</th>
+                  <th>HSD</th>
+                  <th>Vi tri</th>
+                  <th>Ton hien tai</th>
+                  <th>Du kien xuat</th>
+                </tr>
+              </thead>
+              <tbody id="fifoPreviewBody">
+                <tr>
+                  <td colspan="6" class="muted center-cell">Chon san pham de xem lo FIFO.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <button type="button" id="openExportModal">Xem phieu xuat kho</button>
+      </form>
+    </article>
+
+    <article class="card accent">
+      <h3>FIFO tu dong</h3>
+      <p>Man hinh nay du kien uu tien chon lo nhap truoc hoac co HSD gan nhat truoc de giam ton that do qua han.</p>
+    </article>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="exportModal" hidden aria-hidden="true">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>Phieu Xuat Kho</h3>
+      <button type="button" id="closeExportModal">X</button>
+    </div>
+    <div class="invoice-paper">
+      <div class="invoice-title">
+        <h2>PHIEU XUAT KHO</h2>
+        <p>FreshCare - He thong quan ly kho va han su dung</p>
+      </div>
+      <div class="invoice-meta">
+        <div><strong>So phieu:</strong> <span id="modalReceiptNo"><%= exportDraft.receiptNo %></span></div>
+        <div><strong>Kho xuat:</strong> <span id="modalWarehouse"><%= exportDraft.warehouse %></span></div>
+        <div><strong>Nguoi lap:</strong> <span><%= currentUser.HoTen %></span></div>
+        <div><strong>Ngay lap:</strong> <span id="modalCreatedAt"></span></div>
+      </div>
+
+      <table class="desktop-table invoice-table">
+        <thead>
+          <tr>
+            <th>San pham</th>
+            <th>So luong</th>
+            <th>Don gia</th>
+            <th>Thanh tien</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="modalProductName"></td>
+            <td id="modalQuantity"></td>
+            <td id="modalPrice"></td>
+            <td id="modalAmount"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="table-panel modal-fifo-panel">
+        <table class="desktop-table invoice-table">
+          <thead>
+            <tr>
+              <th>Ma lo</th>
+              <th>HSD</th>
+              <th>Ton truoc xuat</th>
+              <th>So luong tru</th>
+            </tr>
+          </thead>
+          <tbody id="modalFifoBody">
+            <tr>
+              <td colspan="4" class="muted center-cell">Chua co du lieu phan bo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="invoice-total">
+        <strong>Tong thanh toan:</strong>
+        <span id="modalGrandTotal">0</span>
+      </div>
+
+      <div class="invoice-note">
+        <p><strong>Quy tac cap phat:</strong> <span id="modalRule"><%= exportDraft.allocationRule %></span></p>
+        <p><strong>Ghi chu:</strong> He thong se tu dong xuat kho theo FIFO va tru ton kho tren database.</p>
+      </div>
+
+      <div class="invoice-sign">
+        <div>
+          <strong>Nguoi lap phieu</strong>
+          <p><%= currentUser.HoTen %></p>
+        </div>
+        <div>
+          <strong>Thu kho / Nhan vien</strong>
+          <p>________________</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="cancelExportModal">Dong</button>
+      <button type="button" id="confirmExportModal">Xac nhan xuat kho</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const fifoPreviewByProduct = <%- JSON.stringify(fifoPreviewByProduct) %>;
+    const form = document.getElementById("exportForm");
+    const modal = document.getElementById("exportModal");
+    const openButton = document.getElementById("openExportModal");
+    const closeButtons = [
+      document.getElementById("closeExportModal"),
+      document.getElementById("cancelExportModal")
+    ];
+    const confirmButton = document.getElementById("confirmExportModal");
+    const productSelect = document.getElementById("productId");
+    const quantityInput = document.getElementById("quantity");
+    const priceInput = document.getElementById("salePrice");
+    const availableQuantity = document.getElementById("availableQuantity");
+    const availableBatchCount = document.getElementById("availableBatchCount");
+    const availabilityState = document.getElementById("availabilityState");
+    const fifoPreviewBody = document.getElementById("fifoPreviewBody");
+    const modalFifoBody = document.getElementById("modalFifoBody");
+    let confirmed = false;
+    const formatter = new Intl.NumberFormat("vi-VN");
+
+    function formatNumber(value) {
+      return formatter.format(Number(value || 0));
+    }
+
+    function getSelectedProductName() {
+      const selectedOption = productSelect.options[productSelect.selectedIndex];
+      return selectedOption ? selectedOption.dataset.name || "" : "";
+    }
+
+    function getSelectedProductBatches() {
+      return fifoPreviewByProduct[String(productSelect.value)] || [];
+    }
+
+    function calculateAllocations() {
+      const quantity = Number(quantityInput.value || 0);
+      const productBatches = getSelectedProductBatches();
+      let remaining = quantity;
+
+      const allocations = productBatches.map((batch) => {
+        const allocated = Math.min(Number(batch.soLuongTon || 0), Math.max(remaining, 0));
+        remaining -= allocated;
+
+        return {
+          ...batch,
+          allocated
+        };
+      });
+
+      return {
+        allocations,
+        totalAvailable: productBatches.reduce((sum, item) => sum + Number(item.soLuongTon || 0), 0),
+        isEnough: remaining <= 0
+      };
+    }
+
+    function renderEmptyRows(target, colSpan, message) {
+      target.innerHTML = `<tr><td colspan="${colSpan}" class="muted center-cell">${message}</td></tr>`;
+    }
+
+    function updateAvailability() {
+      const productBatches = getSelectedProductBatches();
+      const { allocations, totalAvailable, isEnough } = calculateAllocations();
+      const requested = Number(quantityInput.value || 0);
+
+      availableQuantity.textContent = formatNumber(totalAvailable);
+      availableBatchCount.textContent = formatNumber(productBatches.length);
+
+      availabilityState.className = "badge";
+      if (!productSelect.value) {
+        availabilityState.textContent = "Chua chon san pham";
+      } else if (!requested) {
+        availabilityState.textContent = "San sang lap phieu";
+      } else if (isEnough) {
+        availabilityState.textContent = "Du ton de xuat";
+        availabilityState.classList.add("status-safe");
+      } else {
+        availabilityState.textContent = "Khong du ton";
+        availabilityState.classList.add("status-danger");
+      }
+
+      if (!productSelect.value) {
+        renderEmptyRows(fifoPreviewBody, 6, "Chon san pham de xem lo FIFO.");
+        return;
+      }
+
+      if (!productBatches.length) {
+        renderEmptyRows(fifoPreviewBody, 6, "San pham nay hien khong con ton kho.");
+        return;
+      }
+
+      fifoPreviewBody.innerHTML = allocations
+        .map((item) => `
+          <tr>
+            <td>${item.maLo}</td>
+            <td>${item.ngaySanXuat}</td>
+            <td>${item.hanSuDung}</td>
+            <td>${item.viTriKho}</td>
+            <td>${formatNumber(item.soLuongTon)}</td>
+            <td>${formatNumber(item.allocated)}</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function populateModal() {
+      const productName = getSelectedProductName();
+      const quantity = Number(quantityInput.value || 0);
+      const price = Number(priceInput.value || 0);
+      const { allocations, isEnough } = calculateAllocations();
+
+      document.getElementById("modalReceiptNo").textContent = document.getElementById("receiptNoPreview").value;
+      document.getElementById("modalWarehouse").textContent = document.getElementById("warehousePreview").value;
+      document.getElementById("modalCreatedAt").textContent = new Date().toLocaleString("vi-VN");
+      document.getElementById("modalProductName").textContent = productName;
+      document.getElementById("modalQuantity").textContent = formatNumber(quantity);
+      document.getElementById("modalPrice").textContent = formatNumber(price);
+      document.getElementById("modalAmount").textContent = formatNumber(quantity * price);
+      document.getElementById("modalGrandTotal").textContent = formatNumber(quantity * price);
+      document.getElementById("modalRule").textContent = document.getElementById("rulePreview").value;
+      confirmButton.disabled = !isEnough;
+      confirmButton.textContent = isEnough ? "Xac nhan xuat kho" : "Khong du ton de xuat";
+
+      const allocatedRows = allocations.filter((item) => item.allocated > 0);
+      if (!allocatedRows.length) {
+        renderEmptyRows(modalFifoBody, 4, "Chua co du lieu phan bo.");
+        return;
+      }
+
+      modalFifoBody.innerHTML = allocatedRows
+        .map((item) => `
+          <tr>
+            <td>${item.maLo}</td>
+            <td>${item.hanSuDung}</td>
+            <td>${formatNumber(item.soLuongTon)}</td>
+            <td>${formatNumber(item.allocated)}</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function openModal() {
+      populateModal();
+      modal.hidden = false;
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    function validateBeforePreview() {
+      const productOk = productSelect.value;
+      const quantityOk = Number(quantityInput.value || 0) > 0;
+      const enoughStock = calculateAllocations().isEnough;
+      if (!productOk) {
+        productSelect.focus();
+        alert("Vui long chon san pham truoc khi lap phieu xuat.");
+        return false;
+      }
+
+      if (!quantityOk) {
+        quantityInput.focus();
+        alert("Vui long nhap so luong xuat hop le.");
+        return false;
+      }
+
+      if (!enoughStock) {
+        quantityInput.focus();
+        alert("So luong ton khong du de xuat theo FIFO.");
+        return false;
+      }
+
+      return true;
+    }
+
+    openButton.addEventListener("click", () => {
+      if (!validateBeforePreview()) {
+        return;
+      }
+      openModal();
+    });
+
+    closeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        closeModal();
+      });
+    });
+
+    confirmButton.addEventListener("click", () => {
+      if (confirmButton.disabled) {
+        return;
+      }
+      confirmed = true;
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Dang xu ly...";
+      form.requestSubmit();
+    });
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !modal.hidden) {
+        closeModal();
+      }
+    });
+
+    [productSelect, quantityInput, priceInput].forEach((element) => {
+      element.addEventListener("input", () => {
+        updateAvailability();
+        populateModal();
+      });
+      element.addEventListener("change", () => {
+        updateAvailability();
+        populateModal();
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      if (!confirmed) {
+        event.preventDefault();
+        if (validateBeforePreview()) {
+          openModal();
+        }
+        return;
+      }
+    });
+
+    updateAvailability();
+    populateModal();
+  })();
+</script>
+
+<%- include("../partials/footer") %>

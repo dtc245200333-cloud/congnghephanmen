@@ -1,0 +1,102 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="card">
+    <% if (message) { %>
+      <div class="alert alert-success"><%= message %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    <div class="classic-entry-shell">
+      <div class="classic-entry-bar">Them san pham</div>
+      <div class="classic-entry-window">
+        <form class="classic-entry-form" method="post" action="/master/products">
+          <div class="classic-entry-row">
+            <label for="productName">Ten san pham:</label>
+            <input id="productName" type="text" name="name" required>
+          </div>
+          <div class="classic-entry-row">
+            <label for="categoryId">Danh muc:</label>
+            <select id="categoryId" name="categoryId" required>
+              <% categories.forEach((category) => { %>
+                <option value="<%= category.MaDanhMuc %>"><%= category.TenDanhMuc %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="classic-entry-row">
+            <label for="supplierId">Nha cung cap:</label>
+            <select id="supplierId" name="supplierId">
+              <option value="">Khong chon</option>
+              <% suppliers.forEach((supplier) => { %>
+                <option value="<%= supplier.MaNhaCungCap %>"><%= supplier.TenNhaCungCap %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="classic-entry-row">
+            <label for="unit">Don vi tinh:</label>
+            <input id="unit" type="text" name="unit" required>
+          </div>
+          <div class="classic-entry-actions">
+            <button type="submit">Them</button>
+            <a href="/master/products">Huy</a>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Master Data</p>
+        <h2>Danh sach san pham</h2>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Ma SP</th>
+          <th>Ten san pham</th>
+          <th>Nhom</th>
+          <th>Nha cung cap</th>
+          <th>Don vi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach((product) => { %>
+          <tr>
+            <td>SP<%= String(product.MaSanPham).padStart(3, "0") %></td>
+            <td><%= product.TenSanPham %></td>
+            <td><%= product.Category ? product.Category.TenDanhMuc : "" %></td>
+            <td><%= product.Supplier ? product.Supplier.TenNhaCungCap : "" %></td>
+            <td><%= product.DonViTinh %></td>
+          </tr>
+          <tr>
+            <td colspan="5">
+              <form class="inline-form" method="post" action="/master/products/<%= product.MaSanPham %>/update">
+                <input type="text" name="name" value="<%= product.TenSanPham %>">
+                <select name="categoryId">
+                  <% categories.forEach((category) => { %>
+                    <option value="<%= category.MaDanhMuc %>" <%= product.MaDanhMuc === category.MaDanhMuc ? 'selected' : '' %>><%= category.TenDanhMuc %></option>
+                  <% }) %>
+                </select>
+                <select name="supplierId">
+                  <option value="">Khong chon</option>
+                  <% suppliers.forEach((supplier) => { %>
+                    <option value="<%= supplier.MaNhaCungCap %>" <%= product.MaNhaCungCap === supplier.MaNhaCungCap ? 'selected' : '' %>><%= supplier.TenNhaCungCap %></option>
+                  <% }) %>
+                </select>
+                <input type="text" name="unit" value="<%= product.DonViTinh %>">
+                <button type="submit">Sua</button>
+              </form>
+              <form class="inline-form" method="post" action="/master/products/<%= product.MaSanPham %>/delete">
+                <button type="submit">Xoa</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

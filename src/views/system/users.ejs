@@ -1,0 +1,73 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="split">
+    <article class="card">
+      <h2>Vai tro & phan quyen</h2>
+      <% if (message) { %>
+        <div class="alert alert-success"><%= message %></div>
+      <% } %>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      <div class="stack-list">
+        <% roleStats.forEach((item) => { %>
+          <div class="list-row">
+            <div>
+              <strong><%= item.role %></strong>
+              <p><%= item.access %></p>
+            </div>
+            <span class="badge"><%= item.users %> user</span>
+          </div>
+        <% }) %>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Them nhan vien</h2>
+      <p class="muted">Mo form rieng de them tai khoan nhan vien moi.</p>
+      <div class="desktop-actions">
+        <a href="/system/users/create">Them 1 nhan vien moi</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Danh sach tai khoan</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Ma NV</th>
+            <th>Ho ten</th>
+            <th>Tai khoan</th>
+            <th>Vai tro</th>
+            <th>Trang thai</th>
+            <th>Thao tac</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% userSamples.forEach((user) => { %>
+            <tr>
+              <td><%= user.MaNhanVien %></td>
+              <td><%= user.HoTen %></td>
+              <td><%= user.TenDangNhap %></td>
+              <td><%= user.VaiTro %></td>
+              <td><%= user.TrangThai %></td>
+              <td>
+                <div class="desktop-actions">
+                  <a href="/system/users/<%= user.MaNhanVien %>/view">Xem TT</a>
+                  <a href="/system/users/<%= user.MaNhanVien %>/edit">Sua</a>
+                </div>
+                <form class="inline-form" method="post" action="/system/users/<%= user.MaNhanVien %>/delete">
+                  <button type="submit">Xoa</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </article>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

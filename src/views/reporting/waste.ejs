@@ -1,0 +1,86 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="card">
+    <% if (message) { %>
+      <div class="alert alert-success"><%= message %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Reporting & Analytics</p>
+        <h2>Bao cao hao hut</h2>
+      </div>
+      <span>Xu ly hang het han</span>
+    </div>
+    <form class="form-grid" method="post" action="/reporting/waste">
+      <label>
+        Lo het han
+        <select name="batchId" required>
+          <% wasteReport.forEach((item) => { %>
+            <option value="<%= item.batchId %>"><%= item.product %> - Lo <%= item.batchId %> - Ton <%= item.quantity %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>
+        So luong huy
+        <input type="number" name="quantity" required>
+      </label>
+      <label class="full-width">
+        Ly do huy
+        <input type="text" name="reason" placeholder="Ghi nhan ly do huy hang" required>
+      </label>
+      <button type="submit">Xuat huy</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Ma lo</th>
+          <th>San pham</th>
+          <th>So luong</th>
+          <th>Gia tri</th>
+          <th>Nguyen nhan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% wasteReport.forEach((item) => { %>
+          <tr>
+            <td><%= item.batchId %></td>
+            <td><%= item.product %></td>
+            <td><%= item.quantity %></td>
+            <td><%= item.value %></td>
+            <td><%= item.reason %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <h3>Lich su xuat huy</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Ngay huy</th>
+          <th>San pham</th>
+          <th>So luong</th>
+          <th>Ly do</th>
+          <th>Nguoi thuc hien</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% wasteLogs.forEach((item) => { %>
+          <tr>
+            <td><%= new Date(item.NgayHuy).toLocaleDateString("vi-VN") %></td>
+            <td><%= item.Batch && item.Batch.Product ? item.Batch.Product.TenSanPham : "" %></td>
+            <td><%= item.SoLuongHuy %></td>
+            <td><%= item.LyDoHuy %></td>
+            <td><%= item.User ? item.User.HoTen : "" %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

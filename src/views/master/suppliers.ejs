@@ -1,0 +1,74 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="card">
+    <% if (message) { %>
+      <div class="alert alert-success"><%= message %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Master Data</p>
+        <h2>Danh muc nha cung cap</h2>
+      </div>
+      <form class="form-grid" method="post" action="/master/suppliers">
+        <label>
+          Ten NCC
+          <input type="text" name="name" required>
+        </label>
+        <label>
+          So dien thoai
+          <input type="text" name="phone">
+        </label>
+        <label>
+          Email
+          <input type="text" name="email">
+        </label>
+        <label>
+          Dia chi
+          <input type="text" name="address">
+        </label>
+        <button type="submit">Them nha cung cap</button>
+      </form>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Ten nha cung cap</th>
+          <th>So dien thoai</th>
+          <th>Email</th>
+          <th>Dia chi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% suppliers.forEach((supplier) => { %>
+          <tr>
+            <td><%= supplier.TenNhaCungCap %></td>
+            <td><%= supplier.SoDienThoai %></td>
+            <td><%= supplier.Email %></td>
+            <td><%= supplier.DiaChi %></td>
+          </tr>
+          <tr>
+            <td colspan="4">
+              <form class="inline-form" method="post" action="/master/suppliers/<%= supplier.MaNhaCungCap %>/update">
+                <input type="text" name="name" value="<%= supplier.TenNhaCungCap %>">
+                <input type="text" name="phone" value="<%= supplier.SoDienThoai || '' %>">
+                <input type="text" name="email" value="<%= supplier.Email || '' %>">
+                <input type="text" name="address" value="<%= supplier.DiaChi || '' %>">
+                <button type="submit">Sua</button>
+              </form>
+              <form class="inline-form" method="post" action="/master/suppliers/<%= supplier.MaNhaCungCap %>/delete">
+                <button type="submit">Xoa</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

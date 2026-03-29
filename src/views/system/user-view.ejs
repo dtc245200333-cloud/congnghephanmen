@@ -1,0 +1,38 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container narrow">
+  <section class="classic-entry-shell">
+    <div class="classic-entry-bar">Xem thong tin nhan vien</div>
+    <div class="classic-entry-window">
+      <form class="classic-entry-form">
+        <div class="classic-entry-row">
+          <label>Ma nhan vien:</label>
+          <input type="text" value="<%= user.MaNhanVien %>" disabled>
+        </div>
+        <div class="classic-entry-row">
+          <label>Ho ten:</label>
+          <input type="text" value="<%= user.HoTen %>" disabled>
+        </div>
+        <div class="classic-entry-row">
+          <label>Ten dang nhap:</label>
+          <input type="text" value="<%= user.TenDangNhap %>" disabled>
+        </div>
+        <div class="classic-entry-row">
+          <label>Vai tro:</label>
+          <input type="text" value="<%= user.VaiTro %>" disabled>
+        </div>
+        <div class="classic-entry-row">
+          <label>Trang thai:</label>
+          <input type="text" value="<%= user.TrangThai %>" disabled>
+        </div>
+        <div class="classic-entry-actions">
+          <a href="/system/users/<%= user.MaNhanVien %>/edit">Sua</a>
+          <a href="/system/users">Dong</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

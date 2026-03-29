@@ -1,0 +1,84 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="split">
+    <article class="card">
+      <h2>Lap phieu nhap kho</h2>
+      <% if (message) { %>
+        <div class="alert alert-success"><%= message %></div>
+      <% } %>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      <form class="form-grid" method="post" action="/inventory/imports/create">
+        <label>
+          So phieu
+          <input type="text" name="receiptNo" value="<%= importDraft.receiptNo %>" required>
+        </label>
+        <label>
+          Kho nhan
+          <input type="text" name="location" value="<%= importDraft.warehouse %>" required>
+        </label>
+        <label>
+          Nguoi lap
+          <input type="text" value="<%= currentUser.HoTen %>" disabled>
+        </label>
+        <label>
+          Ma lo tu dong
+          <input type="text" value="<%= importDraft.suggestedBatch %>" disabled>
+        </label>
+        <label>
+          San pham
+          <select name="productId" required>
+            <option value="">Chon san pham</option>
+            <% products.forEach((product) => { %>
+              <option value="<%= product.MaSanPham %>"><%= product.TenSanPham %> - <%= product.Category ? product.Category.TenDanhMuc : "" %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>
+          Nha cung cap
+          <select name="supplierId">
+            <option value="">Mac dinh theo san pham</option>
+            <% suppliers.forEach((supplier) => { %>
+              <option value="<%= supplier.MaNhaCungCap %>"><%= supplier.TenNhaCungCap %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>
+          Ngay san xuat
+          <input type="date" name="manufactureDate" required>
+        </label>
+        <label>
+          Han su dung
+          <input type="date" name="expiryDate" required>
+        </label>
+        <label>
+          So luong
+          <input type="number" name="quantity" placeholder="0" required>
+        </label>
+        <label>
+          Don gia nhap
+          <input type="number" name="purchasePrice" placeholder="0">
+        </label>
+        <label class="full-width">
+          Ghi chu
+          <input type="text" name="note" placeholder="Thong tin bo sung">
+        </label>
+        <button type="submit">Luu phieu nhap</button>
+      </form>
+    </article>
+
+    <article class="card accent">
+      <h3>Rule nghiep vu du kien</h3>
+      <ul>
+        <li>Moi dong nhap kho sinh mot `Batch ID` rieng de truy xuat.</li>
+        <li>Thong tin HSD la bat buoc voi hang thuc pham.</li>
+        <li>Cho phep mo rong nhap theo nhieu dong san pham trong mot phieu.</li>
+      </ul>
+    </article>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

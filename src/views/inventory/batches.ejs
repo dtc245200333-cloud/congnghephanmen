@@ -1,0 +1,45 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Inventory Operations</p>
+        <h2>Tra cuu lo hang</h2>
+      </div>
+      <form class="inline-form" method="get" action="/inventory/batches">
+        <input type="text" name="q" value="<%= keyword %>" placeholder="Nhap ma lo hoac vi tri kho">
+        <button type="submit">Tim kiem</button>
+      </form>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Batch ID</th>
+          <th>San pham</th>
+          <th>Ngay nhap</th>
+          <th>Han su dung</th>
+          <th>Ton con</th>
+          <th>Vi tri</th>
+          <th>Trang thai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% batches.forEach((batch) => { %>
+          <tr>
+            <td><%= batch.batchId %></td>
+            <td><%= batch.product %></td>
+            <td><%= batch.importedAt %></td>
+            <td><%= batch.expiryDate %></td>
+            <td><%= batch.remaining %></td>
+            <td><%= batch.location %></td>
+            <td><%= batch.status %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

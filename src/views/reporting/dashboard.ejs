@@ -1,0 +1,51 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="hero compact">
+    <div>
+      <p class="eyebrow">Reporting & Analytics</p>
+      <h2>Dashboard canh bao han su dung</h2>
+      <p class="muted">Khung giao dien san cho bieu do/danh sach san pham sap het han trong 7 ngay, 30 ngay va da qua han.</p>
+    </div>
+    <div class="hero-metrics">
+      <article class="metric-card">
+        <strong><%= summary.sevenDays %></strong>
+        <span>Lo hang can xu ly trong 7 ngay</span>
+      </article>
+      <article class="metric-card">
+        <strong><%= summary.thirtyDays %></strong>
+        <span>Lo hang trong vung canh bao 30 ngay</span>
+      </article>
+      <article class="metric-card danger">
+        <strong><%= summary.expired %></strong>
+        <span>Lo hang da qua han</span>
+      </article>
+    </div>
+  </section>
+
+  <section class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>San pham</th>
+          <th>Ma lo</th>
+          <th>So ngay con lai</th>
+          <th>Trang thai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% expiryAlerts.forEach((item) => { %>
+          <tr>
+            <td><%= item.product %></td>
+            <td><%= item.batchId %></td>
+            <td><%= item.daysLeft %></td>
+            <td><span class="badge"><%= item.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

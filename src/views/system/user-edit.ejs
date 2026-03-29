@@ -1,0 +1,52 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container narrow">
+  <section class="classic-entry-shell">
+    <div class="classic-entry-bar">Sua thong tin nhan vien</div>
+    <div class="classic-entry-window">
+      <% if (message) { %>
+        <div class="alert alert-success"><%= message %></div>
+      <% } %>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form class="classic-entry-form" method="post" action="/system/users/<%= user.MaNhanVien %>/update">
+        <div class="classic-entry-row">
+          <label for="userId">Ma nhan vien:</label>
+          <input id="userId" type="text" value="<%= user.MaNhanVien %>" disabled>
+        </div>
+        <div class="classic-entry-row">
+          <label for="fullName">Ho ten:</label>
+          <input id="fullName" type="text" name="fullName" value="<%= values.fullName %>" required>
+        </div>
+        <div class="classic-entry-row">
+          <label for="username">Ten dang nhap:</label>
+          <input id="username" type="text" value="<%= values.username %>" disabled>
+        </div>
+        <div class="classic-entry-row">
+          <label for="role">Vai tro:</label>
+          <select id="role" name="role" required>
+            <% roleOptions.forEach((role) => { %>
+              <option value="<%= role %>" <%= values.role === role ? "selected" : "" %>><%= role %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="classic-entry-row">
+          <label for="status">Trang thai:</label>
+          <select id="status" name="status" required>
+            <option value="Hoat dong" <%= values.status === "Hoat dong" ? "selected" : "" %>>Hoat dong</option>
+            <option value="Tam khoa" <%= values.status === "Tam khoa" ? "selected" : "" %>>Tam khoa</option>
+          </select>
+        </div>
+        <div class="classic-entry-actions">
+          <button type="submit">Cap nhat</button>
+          <a href="/system/users">Quay lai</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

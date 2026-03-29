@@ -1,0 +1,51 @@
+<header class="site-header">
+  <div class="site-titlebar">
+    <div class="site-titlebar-inner">
+      <div>
+        <strong class="site-title"><%= currentUser ? currentUser.VaiTro : "Nhan Vien" %></strong>
+      </div>
+      <% if (currentUser) { %>
+        <form method="post" action="/logout" class="logout-form">
+          <span><strong><%= currentUser.HoTen %></strong></span>
+          <button type="submit">Dang xuat</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+  <nav class="topnav">
+    <a class="<%= activeMenu === 'home' ? 'active' : '' %>" href="/">Tong quan</a>
+    <% if (can("users.manage")) { %>
+      <a class="<%= activeMenu === 'system' ? 'active' : '' %>" href="/system/users">Tai khoan</a>
+    <% } %>
+    <% if (can("categories.manage")) { %>
+      <a class="<%= activeMenu === 'master' ? 'active' : '' %>" href="/master/categories">Danh muc</a>
+    <% } %>
+    <% if (can("products.manage")) { %>
+      <a class="<%= activeMenu === 'master' ? 'active' : '' %>" href="/master/products">San pham</a>
+    <% } %>
+    <% if (can("suppliers.manage")) { %>
+      <a class="<%= activeMenu === 'master' ? 'active' : '' %>" href="/master/suppliers">Nha cung cap</a>
+    <% } %>
+    <% if (can("inventory.import")) { %>
+      <a class="<%= activeMenu === 'inventory' ? 'active' : '' %>" href="/inventory/imports/create">Nhap kho</a>
+    <% } %>
+    <% if (can("inventory.export")) { %>
+      <a class="<%= activeMenu === 'inventory' ? 'active' : '' %>" href="/inventory/exports/create">Xuat kho</a>
+    <% } %>
+    <% if (can("transactions.view")) { %>
+      <a class="<%= activeMenu === 'inventory' ? 'active' : '' %>" href="/inventory/transactions">Giao dich</a>
+    <% } %>
+    <% if (can("batches.view")) { %>
+      <a class="<%= activeMenu === 'inventory' ? 'active' : '' %>" href="/inventory/batches">Lo hang</a>
+    <% } %>
+    <% if (can("dashboard.view")) { %>
+      <a class="<%= activeMenu === 'reporting' ? 'active' : '' %>" href="/reporting/dashboard">Dashboard</a>
+    <% } %>
+    <% if (can("reports.view")) { %>
+      <a class="<%= activeMenu === 'reporting' ? 'active' : '' %>" href="/reporting/stock">Bao cao</a>
+    <% } %>
+    <% if (can("waste.manage")) { %>
+      <a class="<%= activeMenu === 'reporting' ? 'active' : '' %>" href="/reporting/waste">Xuat huy</a>
+    <% } %>
+  </nav>
+</header>

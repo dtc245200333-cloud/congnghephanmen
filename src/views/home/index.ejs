@@ -1,0 +1,117 @@
+<%- include("../partials/head", { pageTitle }) %>
+
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container container-wide">
+  <section class="flat-panel feature-summary">
+    <div class="summary-box">
+      <strong><%= summary.products %></strong>
+      <span>San pham</span>
+    </div>
+    <div class="summary-box">
+      <strong><%= summary.users %></strong>
+      <span>Tai khoan</span>
+    </div>
+    <div class="summary-box">
+      <strong><%= summary.expiring %></strong>
+      <span>Lo canh bao</span>
+    </div>
+    <div class="summary-box">
+      <strong><%= summary.expired %></strong>
+      <span>Lo qua han</span>
+    </div>
+  </section>
+
+  <section class="flat-panel main-screen-strip">
+    <% mainScreens.forEach((screen) => { %>
+      <a class="main-screen-card" href="<%= screen.href %>">
+        <strong><%= screen.title %></strong>
+        <span><%= screen.desc %></span>
+      </a>
+    <% }) %>
+  </section>
+
+  <section class="toolbar-panel">
+    <div class="desktop-search">
+      <label for="filterField">Tim kiem theo:</label>
+      <select id="filterField">
+        <option>Ten san pham</option>
+        <option>Ma lo</option>
+        <option>Nha cung cap</option>
+        <option>Vi tri kho</option>
+      </select>
+      <input type="text" placeholder="Nhap tu khoa tim kiem">
+    </div>
+    <div class="desktop-actions">
+      <% quickActions.forEach((action) => { %>
+        <a href="<%= action.href %>"><%= action.label %></a>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="flat-panel panel-tabs">
+    <% modules.forEach((module, index) => { %>
+      <a class="<%= index === 0 ? 'active' : '' %>" href="<%= module.links[0].href %>"><%= module.name %></a>
+    <% }) %>
+  </section>
+
+  <section class="flat-panel table-panel">
+    <table class="desktop-table">
+      <thead>
+        <tr>
+          <th>Ma SP</th>
+          <th>Ten san pham</th>
+          <th>Ma lo</th>
+          <th>So luong ton</th>
+          <th>HSD</th>
+          <th>Ngay con</th>
+          <th>Vi tri</th>
+          <th>Nha cung cap</th>
+          <th>Trang thai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% homeRows.forEach((row) => { %>
+          <tr>
+            <td><%= row.code %></td>
+            <td><%= row.name %></td>
+            <td><%= row.batchId %></td>
+            <td><%= row.quantity %></td>
+            <td><%= row.expiryDate %></td>
+            <td><%= row.daysLeft %></td>
+            <td><%= row.location %></td>
+            <td><%= row.supplier %></td>
+            <td><span class="badge <%= row.statusClass %>"><%= row.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="flat-panel feature-panel">
+    <table class="desktop-table">
+      <thead>
+        <tr>
+          <th>Chuc nang</th>
+          <th>Vai tro</th>
+          <th>Nghiep vu chinh</th>
+          <th>Du lieu hien co</th>
+          <th>Truy cap</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% featureData.forEach((item) => { %>
+          <tr>
+            <td><a href="<%= item.route %>"><%= item.title %></a></td>
+            <td><%= item.users %></td>
+            <td><%= item.actions.join(" | ") %></td>
+            <td><%= item.data.join(" | ") %></td>
+            <td><%= item.granted ? 'Duoc phep' : 'Khong co quyen' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

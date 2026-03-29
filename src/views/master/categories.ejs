@@ -1,0 +1,54 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="card">
+    <% if (message) { %>
+      <div class="alert alert-success"><%= message %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Master Data</p>
+        <h2>Nhom thuc pham</h2>
+      </div>
+      <form class="inline-form" method="post" action="/master/categories">
+        <input type="text" name="name" placeholder="Ten danh muc" required>
+        <button type="submit">Them nhom</button>
+      </form>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Ma nhom</th>
+          <th>Ten nhom</th>
+          <th>Ghi chu</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% categories.forEach((category) => { %>
+          <tr>
+            <td>DM<%= String(category.MaDanhMuc).padStart(3, "0") %></td>
+            <td><%= category.TenDanhMuc %></td>
+            <td>Nhom hang thuc pham</td>
+          </tr>
+          <tr>
+            <td colspan="3">
+              <form class="inline-form" method="post" action="/master/categories/<%= category.MaDanhMuc %>/update">
+                <input type="text" name="name" value="<%= category.TenDanhMuc %>">
+                <button type="submit">Sua</button>
+              </form>
+              <form class="inline-form" method="post" action="/master/categories/<%= category.MaDanhMuc %>/delete">
+                <button type="submit">Xoa</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

@@ -1,0 +1,41 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Inventory Operations</p>
+        <h2>Lich su giao dich kho</h2>
+      </div>
+      <div class="link-list">
+        <a href="/inventory/imports/create">Tao phieu nhap</a>
+        <a href="/inventory/exports/create">Tao phieu xuat</a>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Ma phieu</th>
+          <th>Loai</th>
+          <th>San pham</th>
+          <th>So luong</th>
+          <th>Trang thai</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% transactions.forEach((item) => { %>
+          <tr>
+            <td><%= item.code %></td>
+            <td><%= item.type %></td>
+            <td><%= item.product %></td>
+            <td><%= item.quantity %></td>
+            <td><span class="badge"><%= item.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>

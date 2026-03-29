@@ -1,0 +1,36 @@
+<%- include("../partials/head", { pageTitle }) %>
+<%- include("../partials/header", { activeMenu }) %>
+
+<main class="container">
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Reporting & Analytics</p>
+        <h2>Bao cao tong ton kho</h2>
+      </div>
+      <button>Xuat Excel</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>San pham</th>
+          <th>Vi tri</th>
+          <th>So luong</th>
+          <th>Don vi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% stockReport.forEach((item) => { %>
+          <tr>
+            <td><%= item.product %></td>
+            <td><%= item.location %></td>
+            <td><%= item.quantity %></td>
+            <td><%= item.unit %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<%- include("../partials/footer") %>
